@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+{% block title %}Заказы - AntNova Logistic{% endblock %}
+{% block content %}
+
+<!-- Стили для переключателя адресов -->
+<style>
+    .address-type-switch .form-check-input:checked {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+    .address-field { display: none; }
+    .address-field.active { display: block; }
+    .address-label { font-size: 0.85rem; color: #6c757d; margin-bottom: 4px; }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-box-seam"></i> Заказы</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+        <i class="bi bi-plus-lg"></i> Создать заказ
+    </button>
+</div>
+
+<div class="card p-4">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Клиент</th>
+                <th>Откуда</th>
+                <th>Куда</th>
+                <th>Стоимость</th>
+                <th>Статус</th>
+                <th>Автомобиль</th>
+                <th>Водитель</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for o in orders %}
+            <tr>
+                <td>{{ o['Код_заказа'] }}</td>
+                <td>{{ o['client_name'] }}</td>
+                <td>{{ o['Адрес_отгрузки'] }}</td>
+                <td>{{ o['Адрес_доставки'] }}</td>
+                <td>{{ "%.0f"|format(o['Стоимость']) }} ₽</td>
+                <td><span class="badge bg-info">{{ o['Статус'] }}</span></td>
+                <td>{{ o['vehicle_name'] or '-' }}</td>
+                <td>{{ o['driver_name'] or '-' }}</td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editModal{{ o['Код_заказа'] }}">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <a href="/orders/delete/{{ o['Код_заказа'] }}" class="btn btn-sm btn-danger" onclick="return confirm('Удалить заказ?')">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ==================== МОДАЛКИ РЕДАКТИРОВАНИЯ ==================== -->
+{% for o in orders %}
+<div class="modal fade" id="editModal{{ o['Код_заказа'] }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="/orders/edit/{{ o['Код_заказа'] }}" class="order-form">
+                <div class="modal-header">
+                    <h5 class="modal-title">Редактировать заказ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Адрес отгрузки -->
+                    <div class="mb-3">
+                        <label class="form-label">Адрес отгрузки *</label>
+                        <div class="address-type-switch d-flex gap-3 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="pickup_type" value="custom" id="pickup_custom_{{ o['Код_заказа'] }}" checked>
+                                <label class="form-check-label" for="pickup_custom_{{ o['Код_заказа'] }}">Ввести адрес</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="pickup_type" value="warehouse" id="pickup_warehouse_{{ o['Код_заказа'] }}">
+                                <label class="form-check-label" for="pickup_warehouse_{{ o['Код_заказа'] }}">Выбрать склад</label>
+                            </div>
+                        </div>
+                        <div class="address-field active" id="pickup_custom_field_{{ o['Код_заказа'] }}">
+                            <input type="text" name="pickup" class="form-control" value="{{ o['Адрес_отгрузки'] }}" placeholder="Например: г. Москва, ул. Тверская, 10">
+                        </div>
+                        <div class="address-field" id="pickup_warehouse_field_{{ o['Код_заказа'] }}">
+                            <select name="pickup_warehouse" class="form-control">
+                                <option value="">-- Выберите склад --</option>
+                                {% for w in warehouses %}
+                                <option value="{{ w['Адрес'] }}">{{ w['Адрес'] }} ({{ w['Площадь'] }} м²)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Адрес доставки -->
+                    <div class="mb-3">
+                        <label class="form-label">Адрес доставки *</label>
+                        <div class="address-type-switch d-flex gap-3 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="delivery_type" value="custom" id="delivery_custom_{{ o['Код_заказа'] }}" checked>
+                                <label class="form-check-label" for="delivery_custom_{{ o['Код_заказа'] }}">Ввести адрес</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="delivery_type" value="warehouse" id="delivery_warehouse_{{ o['Код_заказа'] }}">
+                                <label class="form-check-label" for="delivery_warehouse_{{ o['Код_заказа'] }}">Выбрать склад</label>
+                            </div>
+                        </div>
+                        <div class="address-field active" id="delivery_custom_field_{{ o['Код_заказа'] }}">
+                            <input type="text" name="delivery" class="form-control" value="{{ o['Адрес_доставки'] }}" placeholder="Например: г. Казань, ул. Баумана, 20">
+                        </div>
+                        <div class="address-field" id="delivery_warehouse_field_{{ o['Код_заказа'] }}">
+                            <select name="delivery_warehouse" class="form-control">
+                                <option value="">-- Выберите склад --</option>
+                                {% for w in warehouses %}
+                                <option value="{{ w['Адрес'] }}">{{ w['Адрес'] }} ({{ w['Площадь'] }} м²)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Стоимость *</label>
+                            <input type="number" step="0.01" name="cost" class="form-control" value="{{ o['Стоимость'] }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Статус</label>
+                            <select name="status" class="form-control">
+                                {% for s in ['Новый', 'В пути', 'Доставлен', 'Отменён'] %}
+                                <option {% if s == o['Статус'] %}selected{% endif %}>{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Клиент *</label>
+                            <select name="client_id" class="form-control" required>
+                                {% for c in clients %}
+                                <option value="{{ c['Код_клиента'] }}" {% if c['Код_клиента'] == o['Код_клиента'] %}selected{% endif %}>{{ c['ФИО'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Автомобиль *</label>
+                            <select name="vehicle_id" class="form-control" required>
+                                {% for v in vehicles %}
+                                <option value="{{ v['Код_авто'] }}" {% if v['Код_авто'] == o['Код_авто'] %}selected{% endif %}>{{ v['Гос_номер'] }} - {{ v['Марка_и_модель'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Водитель *</label>
+                            <select name="driver_id" class="form-control" required>
+                                {% for d in drivers %}
+                                <option value="{{ d['Код_водителя'] }}" {% if d['Код_водителя'] == o['Код_водителя'] %}selected{% endif %}>{{ d['ФИО'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- ==================== МОДАЛКА СОЗДАНИЯ ==================== -->
+<div class="modal fade" id="addModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="/orders/add" class="order-form">
+                <div class="modal-header">
+                    <h5 class="modal-title">Создать заказ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Адрес отгрузки -->
+                    <div class="mb-3">
+                        <label class="form-label">Адрес отгрузки *</label>
+                        <div class="address-type-switch d-flex gap-3 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="pickup_type" value="custom" id="add_pickup_custom" checked>
+                                <label class="form-check-label" for="add_pickup_custom">Ввести адрес</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="pickup_type" value="warehouse" id="add_pickup_warehouse">
+                                <label class="form-check-label" for="add_pickup_warehouse">Выбрать склад</label>
+                            </div>
+                        </div>
+                        <div class="address-field active" id="add_pickup_custom_field">
+                            <input type="text" name="pickup" class="form-control" placeholder="Например: г. Москва, ул. Тверская, 10">
+                        </div>
+                        <div class="address-field" id="add_pickup_warehouse_field">
+                            <select name="pickup_warehouse" class="form-control">
+                                <option value="">-- Выберите склад --</option>
+                                {% for w in warehouses %}
+                                <option value="{{ w['Адрес'] }}">{{ w['Адрес'] }} ({{ w['Площадь'] }} м²)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Адрес доставки -->
+                    <div class="mb-3">
+                        <label class="form-label">Адрес доставки *</label>
+                        <div class="address-type-switch d-flex gap-3 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="delivery_type" value="custom" id="add_delivery_custom" checked>
+                                <label class="form-check-label" for="add_delivery_custom">Ввести адрес</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="delivery_type" value="warehouse" id="add_delivery_warehouse">
+                                <label class="form-check-label" for="add_delivery_warehouse">Выбрать склад</label>
+                            </div>
+                        </div>
+                        <div class="address-field active" id="add_delivery_custom_field">
+                            <input type="text" name="delivery" class="form-control" placeholder="Например: г. Казань, ул. Баумана, 20">
+                        </div>
+                        <div class="address-field" id="add_delivery_warehouse_field">
+                            <select name="delivery_warehouse" class="form-control">
+                                <option value="">-- Выберите склад --</option>
+                                {% for w in warehouses %}
+                                <option value="{{ w['Адрес'] }}">{{ w['Адрес'] }} ({{ w['Площадь'] }} м²)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Стоимость *</label>
+                            <input type="number" step="0.01" name="cost" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Статус</label>
+                            <select name="status" class="form-control">
+                                <option>Новый</option>
+                                <option>В пути</option>
+                                <option>Доставлен</option>
+                                <option>Отменён</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Клиент *</label>
+                            <select name="client_id" class="form-control" required>
+                                {% for c in clients %}
+                                <option value="{{ c['Код_клиента'] }}">{{ c['ФИО'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Автомобиль *</label>
+                            <select name="vehicle_id" class="form-control" required>
+                                {% for v in vehicles %}
+                                <option value="{{ v['Код_авто'] }}">{{ v['Гос_номер'] }} - {{ v['Марка_и_модель'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Водитель *</label>
+                            <select name="driver_id" class="form-control" required>
+                                {% for d in drivers %}
+                                <option value="{{ d['Код_водителя'] }}">{{ d['ФИО'] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== JAVASCRIPT ==================== -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Универсальный обработчик для всех форм заказа
+    document.querySelectorAll('.order-form').forEach(function(form) {
+        const formId = form.closest('.modal').id || 'addModal';
+        const isAdd = formId === 'addModal';
+        const prefix = isAdd ? 'add_' : '';
+        const orderId = isAdd ? '' : form.closest('.modal').id.replace('editModal', '');
+
+        // Обработчик переключателя "Адрес отгрузки"
+        const pickupRadios = form.querySelectorAll(`input[name="pickup_type"]`);
+        const pickupCustomField = document.getElementById(`${prefix}pickup_custom_field${orderId ? '_' + orderId : ''}`);
+        const pickupWarehouseField = document.getElementById(`${prefix}pickup_warehouse_field${orderId ? '_' + orderId : ''}`);
+        const pickupInput = form.querySelector(`input[name="pickup"]`);
+        const pickupWarehouseSelect = form.querySelector(`select[name="pickup_warehouse"]`);
+
+        pickupRadios.forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    pickupCustomField.classList.add('active');
+                    pickupWarehouseField.classList.remove('active');
+                    pickupInput.setAttribute('required', 'required');
+                    pickupWarehouseSelect.removeAttribute('required');
+                } else {
+                    pickupCustomField.classList.remove('active');
+                    pickupWarehouseField.classList.add('active');
+                    pickupInput.removeAttribute('required');
+                    pickupWarehouseSelect.setAttribute('required', 'required');
+                }
+            });
+        });
+
+        // Обработчик переключателя "Адрес доставки"
+        const deliveryRadios = form.querySelectorAll(`input[name="delivery_type"]`);
+        const deliveryCustomField = document.getElementById(`${prefix}delivery_custom_field${orderId ? '_' + orderId : ''}`);
+        const deliveryWarehouseField = document.getElementById(`${prefix}delivery_warehouse_field${orderId ? '_' + orderId : ''}`);
+        const deliveryInput = form.querySelector(`input[name="delivery"]`);
+        const deliveryWarehouseSelect = form.querySelector(`select[name="delivery_warehouse"]`);
+
+        deliveryRadios.forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    deliveryCustomField.classList.add('active');
+                    deliveryWarehouseField.classList.remove('active');
+                    deliveryInput.setAttribute('required', 'required');
+                    deliveryWarehouseSelect.removeAttribute('required');
+                } else {
+                    deliveryCustomField.classList.remove('active');
+                    deliveryWarehouseField.classList.add('active');
+                    deliveryInput.removeAttribute('required');
+                    deliveryWarehouseSelect.setAttribute('required', 'required');
+                }
+            });
+        });
+
+        // При отправке формы подставляем адрес из склада, если выбран склад
+        form.addEventListener('submit', function(e) {
+            const pickupType = form.querySelector(`input[name="pickup_type"]:checked`).value;
+            const deliveryType = form.querySelector(`input[name="delivery_type"]:checked`).value;
+
+            if (pickupType === 'warehouse') {
+                pickupInput.value = pickupWarehouseSelect.value;
+            }
+            if (deliveryType === 'warehouse') {
+                deliveryInput.value = deliveryWarehouseSelect.value;
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

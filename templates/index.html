@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}AntNova Logistic - Главная{% endblock %}
+{% block content %}
+<div class="hero text-center">
+    <h1 class="display-4"><i class="bi bi-truck"></i> AntNova Logistic</h1>
+    <p class="lead">Современная система управления грузоперевозками</p>
+    <a href="/dashboard" class="btn btn-light btn-lg mt-3">
+        <i class="bi bi-speedometer2"></i> Перейти к дашборду
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h3><i class="bi bi-people text-primary"></i> Клиенты</h3>
+            <p>Управление базой клиентов компании. Добавление, редактирование и удаление контактной информации.</p>
+            <a href="/clients" class="btn btn-primary">Открыть</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h3><i class="bi bi-box-seam text-success"></i> Заказы</h3>
+            <p>Оформление заказов на грузоперевозку с указанием маршрута, стоимости и исполнителей.</p>
+            <a href="/orders" class="btn btn-primary">Открыть</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h3><i class="bi bi-truck text-warning"></i> Автопарк</h3>
+            <p>Учёт транспортных средств, водителей и складов компании.</p>
+            <a href="/vehicles" class="btn btn-primary">Открыть</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

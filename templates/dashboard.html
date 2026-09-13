@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Дашборд - AntNova Logistic{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-speedometer2"></i> Дашборд</h2>
+
+<div class="row mb-4">
+    <div class="col-md-2">
+        <div class="card stat-card p-3">
+            <h6>Клиенты</h6>
+            <h2>{{ clients }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card green p-3">
+            <h6>Заказы</h6>
+            <h2>{{ orders }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card orange p-3">
+            <h6>Автомобили</h6>
+            <h2>{{ vehicles }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card blue p-3">
+            <h6>Водители</h6>
+            <h2>{{ drivers }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card purple p-3">
+            <h6>Склады</h6>
+            <h2>{{ warehouses }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card p-3">
+            <h6>Выручка</h6>
+            <h2>{{ "%.0f"|format(revenue) }} ₽</h2>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4">
+    <h4>Последние заказы</h4>
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Клиент</th>
+                <th>Адрес доставки</th>
+                <th>Стоимость</th>
+                <th>Статус</th>
+                <th>Дата</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in recent_orders %}
+            <tr>
+                <td>{{ order['Код_заказа'] }}</td>
+                <td>{{ order['клиент'] }}</td>
+                <td>{{ order['Адрес_доставки'] }}</td>
+                <td>{{ "%.0f"|format(order['Стоимость']) }} ₽</td>
+                <td><span class="badge bg-info">{{ order['Статус'] }}</span></td>
+                <td>{{ order['Дата_создания'] or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

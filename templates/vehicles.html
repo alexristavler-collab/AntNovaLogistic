@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Автомобили - AntNova Logistic{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-truck"></i> Автомобили</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+        <i class="bi bi-plus-lg"></i> Добавить автомобиль
+    </button>
+</div>
+
+<div class="card p-4">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Код</th>
+                <th>Гос. номер</th>
+                <th>Марка и модель</th>
+                <th>Грузоподъёмность (т)</th>
+                <th>Склад</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in vehicles %}
+            <tr>
+                <td>{{ v['Код_авто'] }}</td>
+                <td>{{ v['Гос_номер'] }}</td>
+                <td>{{ v['Марка_и_модель'] }}</td>
+                <td>{{ v['Грузоподъемность'] }}</td>
+                <td>{{ v['warehouse_address'] or '-' }}</td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editModal{{ v['Код_авто'] }}">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <a href="/vehicles/delete/{{ v['Код_авто'] }}" class="btn btn-sm btn-danger" onclick="return confirm('Удалить автомобиль?')">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Модальные окна редактирования (вынесены за пределы таблицы) -->
+{% for v in vehicles %}
+<div class="modal fade" id="editModal{{ v['Код_авто'] }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="/vehicles/edit/{{ v['Код_авто'] }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Редактировать автомобиль</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Гос. номер *</label>
+                        <input type="text" name="plate" class="form-control" value="{{ v['Гос_номер'] }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Марка и модель *</label>
+                        <input type="text" name="brand" class="form-control" value="{{ v['Марка_и_модель'] }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Грузоподъёмность (т) *</label>
+                        <input type="number" step="0.01" name="capacity" class="form-control" value="{{ v['Грузоподъемность'] }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Склад *</label>
+                        <select name="warehouse_id" class="form-control" required>
+                            {% for w in warehouses %}
+                            <option value="{{ w['Код_склада'] }}" {% if w['Код_склада'] == v['Код_склада'] %}selected{% endif %}>{{ w['Адрес'] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Модальное окно добавления -->
+<div class="modal fade" id="addModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="/vehicles/add">
+                <div class="modal-header">
+                    <h5 class="modal-title">Добавить автомобиль</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Гос. номер *</label>
+                        <input type="text" name="plate" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Марка и модель *</label>
+                        <input type="text" name="brand" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Грузоподъёмность (т) *</label>
+                        <input type="number" step="0.01" name="capacity" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Склад *</label>
+                        <select name="warehouse_id" class="form-control" required>
+                            {% for w in warehouses %}
+                            <option value="{{ w['Код_склада'] }}">{{ w['Адрес'] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

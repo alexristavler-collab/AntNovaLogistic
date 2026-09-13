@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Склады - AntNova Logistic{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-building"></i> Склады</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+        <i class="bi bi-plus-lg"></i> Добавить склад
+    </button>
+</div>
+
+<div class="card p-4">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Код</th>
+                <th>Адрес</th>
+                <th>Площадь (м²)</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for w in warehouses %}
+            <tr>
+                <td>{{ w['Код_склада'] }}</td>
+                <td>{{ w['Адрес'] }}</td>
+                <td>{{ w['Площадь'] }}</td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editModal{{ w['Код_склада'] }}">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <a href="/warehouses/delete/{{ w['Код_склада'] }}" class="btn btn-sm btn-danger" onclick="return confirm('Удалить склад?')">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Модальные окна редактирования (вынесены за пределы таблицы) -->
+{% for w in warehouses %}
+<div class="modal fade" id="editModal{{ w['Код_склада'] }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="/warehouses/edit/{{ w['Код_склада'] }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Редактировать склад</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Адрес *</label>
+                        <input type="text" name="address" class="form-control" value="{{ w['Адрес'] }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Площадь (м²) *</label>
+                        <input type="number" step="0.01" name="area" class="form-control" value="{{ w['Площадь'] }}" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Модальное окно добавления -->
+<div class="modal fade" id="addModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="/warehouses/add">
+                <div class="modal-header">
+                    <h5 class="modal-title">Добавить склад</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Адрес *</label>
+                        <input type="text" name="address" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Площадь (м²) *</label>
+                        <input type="number" step="0.01" name="area" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
